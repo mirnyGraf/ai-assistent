@@ -3,6 +3,7 @@ from functools import cache
 
 from google import genai
 from langchain.embeddings import init_embeddings
+from langfuse import observe
 
 from app.config import settings
 
@@ -10,6 +11,7 @@ from app.config import settings
 class EmbeddingTaskType(StrEnum):
     RETRIEVAL_DOCUMENT = "RETRIEVAL_DOCUMENT"
     RETRIEVAL_QUERY = "RETRIEVAL_QUERY"
+
 
 @cache
 def get_embeddings():
@@ -19,6 +21,8 @@ def get_embeddings():
         dimensions=settings.embedding_dimensions,
     )
 
+
+@observe()
 def text_to_embed(text: list[str], task_type: EmbeddingTaskType) -> list[list[float]]:
     with genai.Client(api_key=settings.chat_model_api_key) as client:
         response = client.models.embed_content(
