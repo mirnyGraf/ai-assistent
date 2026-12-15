@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from langchain.chat_models import BaseChatModel
+from langchain.messages import HumanMessage
 from sqlalchemy.orm import Session
 
 from app.ai.agent import build_agent
@@ -32,9 +33,9 @@ def ask_agent(
 ):
     agent = build_agent(llm)
     result = agent.invoke(
-        {"messages": [("human", payload.question)]},
+        {"messages": [HumanMessage(content=payload.question)]},
         config={"configurable": {"thread_id": payload.thread_id}},
     )
-
-    response = result["messages"][-1].text
-    return response
+    for message in result["messages"]:
+        message.pretty_print()
+    return result["structured_response"]
