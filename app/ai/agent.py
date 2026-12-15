@@ -8,28 +8,22 @@ from app.ai.prompts import AGENT_SYSTEM_PROMPT
 from app.db.session import SessionLocal
 from app.repositories.support_tickets import save_ticket
 from app.schemas.ask import AgentResponse
+from app.services.billing import read_payment_history, read_subscription
 from app.services.knowledge import get_context
 
 memory_saver = InMemorySaver()
-BILLING_ID = "demo-billing-1"
 
 
 @tool
 def get_subscription():
     """Возвращаем тариф,статус и инедтификатор платежного аккаунта"""
-    return {
-        "plan": "Pro",
-        "status": "active",
-        "billing_id": BILLING_ID,
-    }
+    return read_subscription()
 
 
 @tool
 def get_payment_history(billing_id):
     """возвращаем платежи для billing_account_id из результата get_subscription"""
-    if billing_id != BILLING_ID:
-        return "Аккаунт не найден"
-    return [{"date": "2026-11-15", "amount": 1490, "currency": "RUB", "status": "paid"}]
+    return read_payment_history(billing_id)
 
 
 @tool
